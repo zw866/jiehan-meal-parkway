@@ -70,16 +70,16 @@ const animateCounter = (counter) => {
 
 // Client logos wall injection (hardcoded so it works via file:// too)
 const clientLogos = [
-  { file: 'images/logos/client-tangpalace.png', name: '唐宫' },
+  { file: 'images/logos/client-tangpalace.png', name: '山石榴' },
   { file: 'images/logos/client-hengshan.png', name: '衡山集团' },
   { file: 'images/logos/client-diandiande.png', name: '点都德' },
   { file: 'images/logos/client-sodexo.png', name: 'Sodexo 索迪斯' },
-  { file: 'images/logos/client-huajia.png', name: '花嫁丽舍' },
-  { file: 'images/logos/client-xinfaxian.png', name: '新发现' },
+  { file: 'images/logos/client-huajia.png', name: '爱玛客' },
+  { file: 'images/logos/client-xinfaxian.png', name: '牛牛寿喜锅' },
   { file: 'images/logos/client-sihai.png', name: '四海游龙' },
-  { file: 'images/logos/client-onestep.png', name: '一尺之间' },
+  { file: 'images/logos/client-onestep.png', name: '玛嘉烈' },
   { file: 'images/logos/client-shiep.png', name: '上海电力大学' },
-  { file: 'images/logos/client-julou.png', name: '聚楼·西关名点' },
+  { file: 'images/logos/client-julou.png', name: '很久以前' },
 ];
 const wall = document.getElementById('clientsWall');
 if (wall) {
