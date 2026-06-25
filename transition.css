@@ -1,0 +1,157 @@
+/* ============================================================
+   杰涵·餐料百汇 — Premium Page Transition
+   Zero-config: include this file + transition.js on any page.
+   Self-contained, no dependencies.
+   ============================================================ */
+
+:root {
+  --jh-tr-ink: #161310;     /* warm near-black */
+  --jh-tr-orange: #FF6B1A;  /* warm orange    */
+  --jh-tr-cream: #F3EEE6;   /* cream          */
+  --jh-tr-ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --jh-tr-dur: 0.72s;       /* single-wipe duration */
+}
+
+/* ---- Overlay root (auto-created by JS) ---- */
+.jh-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  pointer-events: none;        /* never blocks the page unless animating */
+  overflow: hidden;
+  /* The element itself is invisible; its children (panels) do the work. */
+}
+
+.jh-transition[hidden] { display: none; }
+
+/* While an animation is running we expose .is-active so the
+   pointer can be blocked (prevents double-clicks mid-wipe). */
+.jh-transition.is-active {
+  pointer-events: auto;
+}
+
+/* ---- The wiping panel ---- */
+.jh-transition__panel {
+  position: absolute;
+  inset: 0;
+  background: var(--jh-tr-ink);
+  transform: translate3d(0, 100%, 0);   /* default rest = below screen */
+  will-change: transform;
+  /* subtle top edge so the wipe reads as a physical curtain */
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* A thin orange seam rides the leading edge of the curtain. */
+.jh-transition__seam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    rgba(255, 107, 26, 0) 0%,
+    var(--jh-tr-orange) 18%,
+    #ffb27a 50%,
+    var(--jh-tr-orange) 82%,
+    rgba(255, 107, 26, 0) 100%);
+  opacity: 0.9;
+}
+
+/* ---- Center brand mark ---- */
+.jh-transition__mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  opacity: 0;
+  transform: scale(0.94);
+  will-change: opacity, transform;
+}
+
+.jh-transition__logo {
+  width: 96px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.jh-transition__word {
+  font: 600 11px/1 "Helvetica Neue", Arial, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;        /* compensate trailing letter-spacing for visual centering */
+  color: var(--jh-tr-cream);
+  text-transform: uppercase;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   Animations.
+   Two phases, driven by classes added in JS:
+     .is-covering  -> panel rises from bottom to fully cover (leaving page)
+     .is-revealing -> panel exits upward to uncover (entering page)
+   Each phase also drives the center mark in/out.
+   ============================================================ */
+
+/* COVER: bottom -> full screen. */
+.jh-transition.is-covering .jh-transition__panel {
+  animation: jh-cover var(--jh-tr-dur) var(--jh-tr-ease) forwards;
+}
+.jh-transition.is-covering .jh-transition__mark {
+  animation: jh-mark-in var(--jh-tr-dur) var(--jh-tr-ease) forwards;
+}
+
+/* REVEAL: full screen -> exit upward. */
+.jh-transition.is-revealing .jh-transition__panel {
+  /* start already covering, then slide up and away */
+  transform: translate3d(0, 0, 0);
+  animation: jh-reveal var(--jh-tr-dur) var(--jh-tr-ease) forwards;
+}
+.jh-transition.is-revealing .jh-transition__mark {
+  opacity: 1;
+  transform: scale(1);
+  animation: jh-mark-out calc(var(--jh-tr-dur) * 0.62) var(--jh-tr-ease) forwards;
+}
+
+@keyframes jh-cover {
+  from { transform: translate3d(0, 100%, 0); }
+  to   { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes jh-reveal {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, -100%, 0); }
+}
+
+@keyframes jh-mark-in {
+  0%   { opacity: 0; transform: scale(0.90); }
+  42%  { opacity: 0; transform: scale(0.92); }   /* hold until curtain has risen */
+  72%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.02); }
+}
+
+@keyframes jh-mark-out {
+  0%   { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+
+/* ============================================================
+   Reduced motion: never animate. JS also short-circuits, but
+   keep CSS honest in case classes are present.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .jh-transition,
+  .jh-transition * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .jh-transition__panel { transform: translate3d(0, 100%, 0) !important; }
+  .jh-transition__mark  { opacity: 0 !important; }
+}

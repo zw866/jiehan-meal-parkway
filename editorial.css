@@ -1,0 +1,202 @@
+/* ============================================================
+   杰涵 · Editorial theme  —  restraint · scale · air
+   Site-wide elevation to match the premium hero. Warm off-white
+   canvas; orange as a precise accent only; numbered editorial
+   section headers; hairline-flattened cards; a few intentional
+   dark "moments" (products · clients · vision) for rhythm.
+   Layered over styles.css + premium.css — no HTML changes.
+============================================================ */
+
+:root {
+  --canvas: #F3EEE6;
+  --canvas-card: #FBF8F3;
+  --ink: #18130D;
+  --ink-soft: #5E574D;
+  --muted: #968D80;
+  --line: #DCD2C3;
+  --dark: #161310;
+  --dark-card: rgba(255,255,255,0.045);
+  --dark-line: rgba(255,255,255,0.12);
+}
+
+body { background: var(--canvas); color: var(--ink); counter-reset: section; }
+
+/* ---------- Air + container ---------- */
+.section { padding: clamp(86px, 11vh, 152px) 0; }
+.container { max-width: 1480px; padding: 0 clamp(22px, 4.5vw, 76px); }
+
+/* ---------- Section backgrounds (restraint) ---------- */
+.about, .timeline-section, .prospect, .pain-points, .warehouse, .capability,
+.qualification, .process, .system, .trends, .culture, .contact, .services {
+  background: var(--canvas) !important; color: var(--ink) !important;
+}
+.products, .clients { background: var(--dark) !important; }
+.footer { background: var(--dark) !important; }
+.prospect::before, .trends::before, .products::before, .capability::before { display: none !important; }
+
+/* ---------- Editorial section header (numbered, left, big) ---------- */
+.section-head {
+  text-align: left !important; max-width: none !important;
+  margin: 0 0 clamp(40px, 5vw, 72px) !important; padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.section-head .section-eyebrow {
+  counter-increment: section; font-family: 'Space Grotesk', var(--font-sans);
+  color: var(--primary) !important; font-size: 0.82rem; letter-spacing: 0.14em; margin-bottom: 18px;
+}
+.section-head .section-eyebrow::before { content: "(" counter(section, decimal-leading-zero) ") "; color: var(--ink); }
+.section-head .section-title {
+  font-size: clamp(2.1rem, 4.6vw, 4.1rem) !important; font-weight: 800 !important;
+  line-height: 1.05 !important; letter-spacing: -0.02em; color: var(--ink) !important;
+  margin: 0 !important; max-width: 22ch;
+}
+.section-head .title-line { display: none !important; }
+.section-head .section-desc { color: var(--ink-soft) !important; margin: 22px 0 0 !important; font-size: 1.05rem; max-width: 64ch; margin-left: 0 !important; margin-right: 0 !important; }
+
+/* dark-section headers stay light */
+.products .section-head, .clients .section-head { border-top-color: var(--dark-line); }
+.products .section-head .section-title, .clients .section-head .section-title { color: #fff !important; }
+.products .section-head .section-eyebrow::before, .clients .section-head .section-eyebrow::before { color: #fff; }
+.products .section-head .section-desc, .clients .section-head .section-desc { color: rgba(255,255,255,0.66) !important; }
+
+/* ---------- Flatten cards on light sections (hairline, no heavy shadow) ---------- */
+.stat-card, .tl-card, .prospect-card, .pain-block, .warehouse-card, .factory-card,
+.cap-card, .quali-card, .sys-card, .trend-card, .culture-card, .dept-card {
+  background: var(--canvas-card) !important; box-shadow: none !important;
+  border: 1px solid var(--line) !important; border-radius: 6px !important;
+}
+.stat-card:hover, .tl-card:hover, .prospect-card:hover, .warehouse-card:hover, .factory-card:hover,
+.cap-card:hover, .quali-card:hover, .sys-card:hover, .trend-card:hover, .culture-card:hover, .dept-card:hover {
+  transform: translateY(-4px) !important; box-shadow: 0 18px 40px -26px rgba(24,19,13,0.4) !important;
+  border-color: #C9BCA8 !important; background: #fff !important;
+}
+
+/* tags -> refined outline */
+.about-tags .tag, .culture-tag {
+  background: transparent !important; color: var(--ink) !important;
+  border: 1px solid var(--ink) !important; box-shadow: none !important; font-weight: 600 !important;
+}
+.about-services { background: var(--canvas-card) !important; }
+
+/* ---------- (03) Prospect — orange → light ---------- */
+.prospect .prospect-status { color: var(--ink-soft) !important; }
+.prospect .prospect-status strong { color: var(--ink) !important; }
+.prospect .prospect-highlight { background: var(--ink) !important; color: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.prospect-card .prospect-num { color: var(--primary) !important; opacity: 1 !important; }
+.prospect-card h3 { color: var(--ink) !important; }
+.prospect-card p { color: var(--ink-soft) !important; opacity: 1 !important; }
+
+/* ---------- Pain points ---------- */
+.pain-intro { color: var(--ink-soft) !important; }
+.pain-solution { background: var(--ink) !important; box-shadow: none !important; }
+
+/* ---------- (07?) Capability — dark → light ---------- */
+.capability-intro { color: var(--ink-soft) !important; opacity: 1 !important; }
+.capability-intro strong { color: var(--primary) !important; }
+.cap-card .cap-num { color: var(--primary) !important; }
+.cap-card h3 { color: var(--ink) !important; }
+.cap-card p { color: var(--ink-soft) !important; opacity: 1 !important; }
+.optimization { background: var(--canvas-card) !important; border: 1px solid var(--line) !important; }
+.opt-head h3 { color: var(--ink) !important; }
+.opt-en { color: var(--primary) !important; }
+.opt-card { background: #fff !important; border: 1px solid var(--line) !important; }
+.opt-card:hover { box-shadow: 0 18px 40px -26px rgba(24,19,13,0.4) !important; border-color: var(--primary) !important; }
+.opt-card h4 { color: var(--ink) !important; }
+.opt-card p { color: var(--ink-soft) !important; opacity: 1 !important; }
+
+/* ---------- Process — orange → light ---------- */
+.process-tabs .tab-btn { border: 1.5px solid var(--line) !important; color: var(--ink-soft) !important; background: transparent !important; }
+.process-tabs .tab-btn:hover { border-color: var(--ink) !important; color: var(--ink) !important; background: transparent !important; }
+.process-tabs .tab-btn.active { background: var(--ink) !important; color: #fff !important; border-color: var(--ink) !important; }
+.timeline-item { background: var(--canvas-card) !important; border: 1px solid var(--line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.timeline-item .timeline-num { color: var(--primary) !important; opacity: 0.9 !important; }
+.timeline-item h4 { color: var(--ink) !important; }
+.timeline-item p { color: var(--ink-soft) !important; opacity: 1 !important; }
+.timeline-item.complete { background: var(--ink) !important; }
+.timeline-item.complete .timeline-num { color: var(--primary) !important; opacity: 0.6 !important; }
+.timeline-item.complete h4 { color: #fff !important; }
+.timeline-item.complete p { color: rgba(255,255,255,0.8) !important; }
+.logistics-strength { background: var(--canvas-card) !important; border: 1px solid var(--line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.ls-title { color: var(--ink) !important; }
+.ls-num { background: none !important; -webkit-text-fill-color: var(--ink) !important; color: var(--ink) !important; font-family: 'Space Grotesk', var(--font-sans); }
+.ls-num span { -webkit-text-fill-color: var(--primary) !important; }
+.ls-stat p { color: var(--ink-soft) !important; opacity: 1 !important; }
+.ls-desc { color: var(--ink-soft) !important; opacity: 1 !important; }
+
+/* ---------- Trends — orange → light ---------- */
+.trends-intro { color: var(--ink-soft) !important; opacity: 1 !important; }
+.trends-intro strong { background: var(--ink) !important; color: #fff !important; }
+.trend-card { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.trend-card h4 { color: var(--ink) !important; }
+.trend-card p { color: var(--ink-soft) !important; opacity: 1 !important; }
+
+/* ---------- Services (公司架构) — orange → light ---------- */
+.structure-core { background: var(--ink) !important; color: #fff !important; box-shadow: 0 0 0 10px rgba(24,19,13,0.05), 0 0 0 20px rgba(24,19,13,0.03) !important; animation: none !important; }
+.dept-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.dept-card h3 { color: var(--ink) !important; }
+.dept-card:hover h3 { color: var(--primary) !important; }
+.dept-card p { color: var(--ink-soft) !important; opacity: 1 !important; }
+
+/* ---------- Qualification ---------- */
+.quali-card.highlight { background: var(--ink) !important; border-color: var(--ink) !important; }
+.quali-card.highlight .score-num, .quali-card.highlight .score-unit { color: var(--primary) !important; }
+.report-img { box-shadow: none !important; border: 1px solid var(--line) !important; }
+.report-img figcaption { background: var(--canvas-card) !important; }
+
+/* ---------- System ---------- */
+.sys-card.highlight { background: var(--ink) !important; }
+.sys-card.highlight .sys-tag { background: rgba(255,255,255,0.18) !important; }
+.sys-tag { background: var(--canvas) !important; }
+
+/* ---------- Contact — dark → light ---------- */
+.contact .section-head .section-title { color: var(--ink) !important; }
+.contact-info h3 { color: var(--ink) !important; }
+.contact-info > p { color: var(--ink-soft) !important; }
+.contact-list li { background: var(--canvas-card) !important; border: 1px solid var(--line) !important; }
+.contact-list li:hover { background: #fff !important; border-color: var(--primary) !important; }
+.contact-label { color: var(--muted) !important; }
+.contact-detail p:last-child { color: var(--ink) !important; }
+.contact-form { background: #fff !important; border: 1px solid var(--line) !important; box-shadow: none !important; }
+.contact-form h3 { color: var(--ink) !important; }
+.sys-link { color: #fff !important; }
+
+/* ---------- Dark moments: products · clients ---------- */
+.products .cat-card { background: var(--dark-card) !important; border: 1px solid var(--dark-line) !important; }
+.products .cat-card:hover { background: rgba(255,107,26,0.12) !important; border-color: var(--primary) !important; }
+.clients-wall .client-tile { background: var(--dark-card) !important; border: 1px solid var(--dark-line) !important; }
+.optimization, .opt-card { border-radius: 8px; }
+
+/* ---------- Vision: warm near-black overlay (less candy, more cinema) ---------- */
+.vision-overlay { background: linear-gradient(120deg, rgba(14,10,6,0.95) 0%, rgba(14,10,6,0.86) 100%) !important; }
+.vision-eyebrow { color: var(--primary) !important; }
+.vision .btn-primary { background: var(--primary) !important; }
+.vision .btn-primary:hover { background: var(--primary-light) !important; }
+
+/* ---------- Footer ---------- */
+.footer { background: var(--dark) !important; }
+
+/* ---------- Nav: tint to canvas when scrolled ---------- */
+.navbar.scrolled { background: rgba(243,238,230,0.86) !important; border-bottom-color: var(--line) !important; }
+
+/* ---------- Buttons: refined dark pill as default primary on light ---------- */
+.btn-primary { background: var(--ink) !important; box-shadow: none !important; }
+.btn-primary:hover { background: var(--primary) !important; transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(255,107,26,0.5) !important; }
+.btn-outline { border-color: var(--ink) !important; color: var(--ink) !important; }
+.btn-outline:hover { background: var(--ink) !important; color: #fff !important; }
+
+/* ---------- WebGL hero canvas (behind content) ---------- */
+#hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.hero .hero-grid, .hero .hero-figs { position: relative; z-index: 1; }
+
+/* ---------- Photo grade: subtle, consistent richness across shots ---------- */
+.wh-img img, .cap-img img, .factory-img img, .trend-img img, .office-item img,
+.opt-img img, .hero-media img, .chef img {
+  filter: saturate(1.06) contrast(1.045) brightness(0.985);
+}
+
+/* ---------- Reveal: subtle, snappy (no heavy slide) ---------- */
+.reveal { transform: translateY(22px) !important; transition: opacity .6s ease, transform .6s cubic-bezier(.22,1,.36,1) !important; }
+
+@media (max-width: 768px) {
+  .section-head .section-title { max-width: 100%; }
+}
