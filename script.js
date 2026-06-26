@@ -75,7 +75,7 @@ const clientLogos = [
   { file: 'images/logos/client-diandiande.png', name: '点都德' },
   { file: 'images/logos/client-sodexo.png', name: 'Sodexo 索迪斯' },
   { file: 'images/logos/client-huajia.png', name: '爱玛客' },
-  { file: 'images/logos/client-xinfaxian.png', name: '牛牛寿喜锅' },
+  { file: 'images/logos/client-xinfaxian.png', name: '牛new' },
   { file: 'images/logos/client-sihai.png', name: '四海游龙' },
   { file: 'images/logos/client-onestep.png', name: '玛嘉烈' },
   { file: 'images/logos/client-shiep.png', name: '上海电力大学' },
