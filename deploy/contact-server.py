@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""
+杰涵官网 · 留言表单邮件转发服务
+================================
+作用：接收官网「留言咨询」表单提交，通过公司企业邮箱 SMTP 直接发送到指定收件邮箱。
+依赖：仅 Python 3.8+ 标准库，无需 pip 安装任何东西。
+
+使用步骤（详见同目录《部署说明-给运维.md》）：
+  1. 填写下方【邮箱配置】5 个值
+  2. 运行:  python3 contact-server.py
+  3. Nginx 将 /api/contact 反向代理到 127.0.0.1:8901
+  4. 前端 script.js 中 FORM_ENDPOINT 改为 '/api/contact'
+"""
+
+import json
+import smtplib
+import time
+from collections import defaultdict
+from email.header import Header
+from email.mime.text import MIMEText
+from email.parser import BytesParser
+from email.policy import default as email_default_policy
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
+
+# ==============================================================
+# 【邮箱配置】以下 5 项由运维填写 —— 填完即可用
+# ==============================================================
+SMTP_HOST = ""   # SMTP 服务器地址。腾讯企业邮: smtp.exmail.qq.com / 阿里企业邮: smtp.qiye.aliyun.com / 网易企业邮: smtp.qiye.163.com
+SMTP_PORT = 465  # SSL 端口一般为 465（推荐）；若邮箱只支持 STARTTLS 则填 587
+SMTP_USER = ""   # 发信邮箱账号，例如 web@your-company.com
+SMTP_PASS = ""   # 该邮箱的 SMTP 授权码（注意：多数企业邮箱不是登录密码，需在邮箱设置里生成"客户端专用密码/授权码"）
+MAIL_TO   = ""   # 接收留言的公司邮箱，多个用英文逗号分隔，例如 sales@your-company.com,boss@your-company.com
+
+LISTEN_PORT = 8901  # 本服务监听端口（仅本机，由 Nginx 转发，一般不用改）
+# ==============================================================
+
+# 每个 IP 每小时最多提交次数（防恶意刷表单）
+RATE_LIMIT_PER_HOUR = 5
+_submit_log = defaultdict(list)
+
+
+def _parse_form(handler):
+    """解析表单：兼容 multipart/form-data（前端 FormData）与 urlencoded。"""
+    length = int(handler.headers.get("Content-Length", 0))
+    if length <= 0 or length > 100_000:  # 大于 100KB 视为异常
+        return None
+    body = handler.rfile.read(length)
+    ctype = handler.headers.get("Content-Type", "")
+
+    fields = {}
+    if ctype.startswith("multipart/form-data"):
+        msg = BytesParser(policy=email_default_policy).parsebytes(
+            b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + body
+        )
+        for part in msg.iter_parts():
+            name = part.get_param("name", header="content-disposition")
+            if name:
+                raw = part.get_payload(decode=True)  # 取原始字节，按 UTF-8 解码（浏览器表单均为 UTF-8）
+                fields[name] = (raw or b"").decode("utf-8", "replace").strip()
+    elif ctype.startswith("application/x-www-form-urlencoded"):
+        for k, v in parse_qs(body.decode("utf-8", "replace")).items():
+            fields[k] = v[0].strip()
+    return fields
+
+
+def _rate_limited(ip):
+    now = time.time()
+    _submit_log[ip] = [t for t in _submit_log[ip] if now - t < 3600]
+    if len(_submit_log[ip]) >= RATE_LIMIT_PER_HOUR:
+        return True
+    _submit_log[ip].append(now)
+    return False
+
+
+def _send_mail(fields):
+    company = fields.get("公司名称", "")
+    contact = fields.get("联系人", "")
+    lines = ["官网收到新的客户留言：", ""]
+    for key in ("公司名称", "联系人", "联系电话", "合作意向", "留言内容"):
+        lines.append(f"{key}：{fields.get(key, '') or '（未填写）'}")
+    lines += ["", f"提交时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
+              "—— 本邮件由官网留言系统自动发送"]
+
+    msg = MIMEText("\n".join(lines), "plain", "utf-8")
+    msg["Subject"] = Header(f"【官网留言】{company} - {contact}", "utf-8")
+    msg["From"] = SMTP_USER
+    msg["To"] = MAIL_TO
+
+    recipients = [x.strip() for x in MAIL_TO.split(",") if x.strip()]
+    if SMTP_PORT == 465:
+        server = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15)
+    else:
+        server = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15)
+        server.starttls()
+    try:
+        server.login(SMTP_USER, SMTP_PASS)
+        server.sendmail(SMTP_USER, recipients, msg.as_string())
+    finally:
+        server.quit()
+
+
+class ContactHandler(BaseHTTPRequestHandler):
+    server_version = "JiehanContact/1.0"
+
+    def _reply(self, code, payload):
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        if self.path.rstrip("/") != "/api/contact":
+            return self._reply(404, {"ok": False, "error": "not found"})
+
+        if not all([SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_TO]):
+            print("[错误] 邮箱配置未填写完整，请编辑本文件顶部【邮箱配置】部分。")
+            return self._reply(500, {"ok": False, "error": "server not configured"})
+
+        ip = self.headers.get("X-Real-IP") or self.client_address[0]
+        if _rate_limited(ip):
+            return self._reply(429, {"ok": False, "error": "too many requests"})
+
+        try:
+            fields = _parse_form(self)
+        except Exception:
+            fields = None
+        if not fields:
+            return self._reply(400, {"ok": False, "error": "bad request"})
+
+        # 蜜罐字段有值 = 机器人，假装成功并丢弃
+        if fields.get("_gotcha"):
+            return self._reply(200, {"ok": True})
+
+        # 必填校验
+        if not (fields.get("公司名称") and fields.get("联系人") and fields.get("联系电话")):
+            return self._reply(400, {"ok": False, "error": "missing fields"})
+
+        try:
+            _send_mail(fields)
+        except Exception as e:
+            print(f"[发信失败] {e}")
+            return self._reply(500, {"ok": False, "error": "mail failed"})
+
+        print(f"[已转发] {fields.get('公司名称')} / {fields.get('联系人')} / {fields.get('联系电话')}")
+        return self._reply(200, {"ok": True})
+
+    def log_message(self, fmt, *args):  # 精简访问日志
+        pass
+
+
+if __name__ == "__main__":
+    if not all([SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_TO]):
+        print("⚠️  提醒：【邮箱配置】尚未填写，服务可以启动但无法发信。")
+    print(f"杰涵留言转发服务已启动 → http://127.0.0.1:{LISTEN_PORT}/api/contact")
+    ThreadingHTTPServer(("127.0.0.1", LISTEN_PORT), ContactHandler).serve_forever()

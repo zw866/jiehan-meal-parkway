@@ -157,6 +157,9 @@ window.addEventListener('scroll', () => {
 //   ② 国际可用「Formspree formspree.io」：
 //      注册 → New Form → 复制 https://formspree.io/f/xxxxxx 填到 FORM_ENDPOINT。
 //      客户每次提交都会自动发到你注册的邮箱，也能在后台查看。
+//   ③ 公司自有服务器（推荐，直发公司邮箱）：
+//      部署 deploy/contact-server.py（见 deploy/部署说明-给运维.md），
+//      后端跑通后把下面改为 '/api/contact' 即可。
 //   留空 = 演示模式：只显示「提交成功」，不真正发送（方便先给领导看效果）。
 const FORM_ENDPOINT = ''; // 例：'https://formspree.io/f/abcdwxyz'
 
