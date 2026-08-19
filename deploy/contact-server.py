@@ -26,11 +26,14 @@ from urllib.parse import parse_qs
 # ==============================================================
 # 【邮箱配置】以下 5 项由运维填写 —— 填完即可用
 # ==============================================================
-SMTP_HOST = ""   # SMTP 服务器地址。腾讯企业邮: smtp.exmail.qq.com / 阿里企业邮: smtp.qiye.aliyun.com / 网易企业邮: smtp.qiye.163.com
-SMTP_PORT = 465  # SSL 端口一般为 465（推荐）；若邮箱只支持 STARTTLS 则填 587
-SMTP_USER = ""   # 发信邮箱账号，例如 web@your-company.com
-SMTP_PASS = ""   # 该邮箱的 SMTP 授权码（注意：多数企业邮箱不是登录密码，需在邮箱设置里生成"客户端专用密码/授权码"）
-MAIL_TO   = ""   # 接收留言的公司邮箱，多个用英文逗号分隔，例如 sales@your-company.com,boss@your-company.com
+SMTP_HOST = "smtp.qiye.163.com"    # 网易企业邮箱（已按 shjhsh.com 的 MX 记录确认）
+SMTP_PORT = 465                    # SSL 端口
+SMTP_USER = "jh_web@shjhsh.com"    # 发信邮箱账号
+SMTP_PASS = ""                     # ← 唯一要填的：jh_web@shjhsh.com 的「客户端授权码」
+                                   #   获取方法：登录 qiye.163.com → 设置 → 客户端设置 →
+                                   #   开启「客户端授权密码」→ 生成授权码填到这里（不是邮箱登录密码）
+MAIL_TO   = "jh_web@shjhsh.com"    # 接收留言的邮箱；想同时抄送给其他人可用英文逗号追加，
+                                   #   例如 "jh_web@shjhsh.com,sales@shjhsh.com"
 
 LISTEN_PORT = 8901  # 本服务监听端口（仅本机，由 Nginx 转发，一般不用改）
 # ==============================================================
