@@ -40,7 +40,37 @@ LISTEN_PORT = 8901  # 本服务监听端口（仅本机，由 Nginx 转发，一
 
 # 每个 IP 每小时最多提交次数（防恶意刷表单）
 RATE_LIMIT_PER_HOUR = 5
+# 全站每天最多发信总量（防换 IP 刷爆邮箱；正常客户留言远达不到这个数）
+DAILY_TOTAL_LIMIT = 100
 _submit_log = defaultdict(list)
+_daily = {"day": "", "count": 0}
+
+# 各字段最大长度（超出直接截断，防超长垃圾内容）
+FIELD_MAX = {"公司名称": 100, "联系人": 50, "联系电话": 30, "合作意向": 50, "留言内容": 2000}
+
+
+def _sanitize(fields):
+    """截断超长字段，去除换行/控制字符（防邮件头注入）。留言内容保留换行。"""
+    clean = {}
+    for key, limit in FIELD_MAX.items():
+        v = fields.get(key, "")[:limit]
+        if key == "留言内容":
+            v = "".join(ch for ch in v if ch >= " " or ch == "\n")
+        else:
+            v = "".join(ch for ch in v if ch >= " ")
+        clean[key] = v.strip()
+    clean["_gotcha"] = fields.get("_gotcha", "")
+    return clean
+
+
+def _daily_exceeded():
+    today = time.strftime("%Y-%m-%d")
+    if _daily["day"] != today:
+        _daily["day"], _daily["count"] = today, 0
+    if _daily["count"] >= DAILY_TOTAL_LIMIT:
+        return True
+    _daily["count"] += 1
+    return False
 
 
 def _parse_form(handler):
@@ -137,9 +167,16 @@ class ContactHandler(BaseHTTPRequestHandler):
         if fields.get("_gotcha"):
             return self._reply(200, {"ok": True})
 
+        fields = _sanitize(fields)
+
         # 必填校验
         if not (fields.get("公司名称") and fields.get("联系人") and fields.get("联系电话")):
             return self._reply(400, {"ok": False, "error": "missing fields"})
+
+        # 全站日发信总量保险丝
+        if _daily_exceeded():
+            print("[熔断] 当日发信量已达上限，本次提交未转发。")
+            return self._reply(429, {"ok": False, "error": "daily limit"})
 
         try:
             _send_mail(fields)
